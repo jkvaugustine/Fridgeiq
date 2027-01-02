@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FridgeIQ</title>
+<meta name="claude:search" content="FridgeIQ is a kitchen inventory and grocery list app. Track food and date labels, see what needs attention, build a shopping list and estimate the bill. Green mobile layout with light and dark themes.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F9F7;--sf:#fff;--pr:#159B60;--on:#fff;--sec:#DFF5E8;--tx:#18251D;--mu:#6F7D73;--bd:#E5EAE6;--bad:#B93A2B;--warn:#946200;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101411;--sf:#191F1B;--pr:#35D07F;--on:#101411;--sec:#203A2B;--tx:#F5F7F5;--mu:#89958D;--bd:#29332C;--bad:#FF8A7A;--warn:#F0BD4F;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101411;--sf:#191F1B;--pr:#35D07F;--on:#101411;--sec:#203A2B;--tx:#F5F7F5;--mu:#89958D;--bd:#29332C;--bad:#FF8A7A;--warn:#F0BD4F;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.5 Manrope,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px 16px 100px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.6rem;margin:8px 0}h2{font-size:1.05rem;margin:24px 0 8px}
+input,select,button{font:inherit;color:inherit;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;min-width:0}
+button{cursor:pointer;font-weight:600}.go{background:var(--pr);color:var(--on);border-color:var(--pr)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}label{font-size:.8rem;color:var(--mu);display:grid}
+.row{background:var(--sf);border-bottom:1px solid var(--bd);padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row div{flex:1;min-width:140px}small{color:var(--mu);display:block}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.big{background:var(--sec);padding:18px;border-radius:18px}.big b{font-size:2rem;display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:1px solid var(--bd);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0}nav [aria-current]{background:var(--sec)}
+#sheet{position:fixed;bottom:74px;left:12px;right:12px;max-width:536px;margin:auto;background:var(--sec);padding:14px;border-radius:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#sheet[hidden]{display:none}
+#sheet{z-index:4}.cover{position:fixed;inset:0;background:var(--bg);z-index:8;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px}.cover[hidden],#shade[hidden]{display:none}
+.cover form{grid-template-columns:1fr;width:min(320px,85vw);text-align:left}
+#shade{position:fixed;inset:0;background:#0007;z-index:5}
+#side{position:fixed;top:0;bottom:0;left:0;width:min(290px,82vw);background:var(--sf);z-index:6;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 12px 24px;transform:translateX(-105%);transition:transform .25s;visibility:hidden}
+#side.open{transform:none;visibility:visible}#side button{display:block;width:100%;text-align:left;border:0}#side [aria-current]{background:var(--sec)}
+.logo path,.logo rect{fill:none;stroke:var(--pr);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.logo .leaf{fill:var(--sec)}
+#splash .logo *{stroke-dasharray:100;animation:trace 1.3s ease both}#splash h2{animation:rise .6s .9s both;font-size:2rem}
+@keyframes trace{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){#splash *,#side{animation:none!important;transition:none}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tiles button{text-align:left;padding:16px}
+body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--pr) 22%,transparent),transparent),radial-gradient(700px 400px at -10% 35%,color-mix(in srgb,var(--pr) 12%,transparent),transparent),var(--bg);background-attachment:fixed}
+main{padding-bottom:130px}
+h1{display:flex;align-items:center;gap:8px;letter-spacing:-.02em;background:linear-gradient(90deg,var(--tx),var(--pr));-webkit-background-clip:text;background-clip:text;color:transparent}
+header .logo,#splash .logo{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--pr) 65%,transparent))}
+header button{border-radius:50%;width:44px;height:44px;padding:0}
+.row,fieldset,.msg{border:1px solid color-mix(in srgb,var(--pr) 18%,var(--bd));border-radius:18px;background:color-mix(in srgb,var(--sf) 82%,transparent);backdrop-filter:blur(10px);margin:8px 0;box-shadow:0 8px 26px -14px color-mix(in srgb,var(--pr) 45%,transparent)}
+.big{background:linear-gradient(135deg,color-mix(in srgb,var(--pr) 30%,var(--sec)),var(--sec));border:1px solid color-mix(in srgb,var(--pr) 35%,transparent);border-radius:24px;box-shadow:0 14px 44px -18px var(--pr)}
+.big b{font-size:2.8rem;letter-spacing:-.03em;line-height:1.1}
+input,select,button{border-radius:14px;background:color-mix(in srgb,var(--sf) 88%,transparent)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.go{background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 55%,#18c8ff));color:var(--on);border:0;box-shadow:0 8px 22px -8px var(--pr)}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:536px;margin:auto;padding:6px;border:1px solid color-mix(in srgb,var(--pr) 28%,var(--bd));border-radius:26px;background:color-mix(in srgb,var(--sf) 72%,transparent);backdrop-filter:blur(18px);box-shadow:0 14px 40px -14px #000b}
+nav button{border-radius:20px;background:transparent}
+nav [aria-current]{background:color-mix(in srgb,var(--pr) 26%,transparent);box-shadow:0 0 20px -4px var(--pr)}
+#sheet{bottom:calc(96px + env(safe-area-inset-bottom,0px));border:1px solid color-mix(in srgb,var(--pr) 30%,transparent);border-radius:18px;backdrop-filter:blur(14px);box-shadow:0 12px 36px -12px var(--pr)}
+.tiles button{min-height:96px;border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--pr) 16%,var(--sf)),var(--sf));border:1px solid color-mix(in srgb,var(--pr) 24%,var(--bd))}
+#side{border-radius:0 26px 26px 0;background:color-mix(in srgb,var(--sf) 90%,transparent);backdrop-filter:blur(20px);border-right:1px solid color-mix(in srgb,var(--pr) 25%,var(--bd))}
+#side button{border-radius:14px}
+.cover{background:radial-gradient(600px 420px at 50% 15%,color-mix(in srgb,var(--pr) 30%,transparent),transparent),var(--bg)}
+.msg.me{background:color-mix(in srgb,var(--pr) 22%,var(--sf))}
+</style></head><body>
+<main><header><button id="menu" aria-label="Open menu">☰</button><h1>FridgeIQ</h1><button id="theme" aria-label="Light or dark theme">◐</button></header><div id="view"></div></main>
+<div id="sheet" role="status" hidden></div>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+let S={food:[],list:[],hist:[],budget:'',theme:''},tab='Home';
+try{Object.assign(S,JSON.parse(localStorage.getItem('fiq'))||{})}catch(e){}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const money=n=>'₹'+n.toFixed(2);
+function save(){try{localStorage.setItem('fiq',JSON.stringify(S))}catch(e){say('Could not save on this device. Changes will be lost when you close the page.')}}
+function theme(){if(S.theme)document.documentElement.dataset.theme=S.theme}
+function say(msg,btns=[]){const b=$('#sheet');b.hidden=false;b.innerHTML='<span class="full">'+esc(msg)+'</span>';
+ [...btns,['Close',()=>{}]].forEach(([t,f])=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{b.hidden=true;f()};b.append(x)})}
+function status(f){if(!f.date)return[9999,'','No date recorded'];
+ const n=Math.round((new Date(f.date+'T00:00')-new Date().setHours(0,0,0,0))/864e5);
+ const d=n<0?-n+' days ago':n==0?'today':'in '+n+' days';
+ if(n<0)return[n,'bad',f.kind+' passed '+d+(f.kind=='Use-by'?'. Do not eat it.':'. Check the label and condition.')];
+ return[n,n<=3?'warn':'',f.kind+' '+d]}
+function addList(name,qty=1,unit='pcs',price=''){
+ const x=S.list.find(i=>i.name.toLowerCase()==name.toLowerCase());
+ if(x){say(x.name+' is already on your list. Change its quantity there.');return}
+ S.list.push({id:uid(),name,qty,unit,price});save()}
+const units=u=>['pcs','kg','L','pack'].map(x=>`<option ${x==u?'selected':''}>${x}</option>`).join('');
+const foodRow=f=>{const[,c,t]=status(f);return`<div class="row">${(f.photos||[]).map(p=>`<img src="/_blob/${esc(p)}" alt="Label photo" width="56">`).join('')}<div><b>${esc(f.name)}</b><small>${esc([f.brand,f.net,f.mrp&&'MRP '+f.mrp].filter(Boolean).join(', '))}</small><small>${f.qty} ${f.unit}, ${f.loc}</small><small class="${c}">${t}</small></div><button data-a="used" data-id="${f.id}">Used up</button><button data-a="toss" data-id="${f.id}">Discard</button></div>`};
+const sorted=()=>[...S.food].sort((a,b)=>status(a)[0]-status(b)[0]);
+const views={
+Home(){const due=sorted().filter(f=>status(f)[0]<=3);
+ return`<div class="big"><b>${due.length}</b>${due.length==1?'item needs':'items need'} attention</div>${due.map(foodRow).join('')}
+ <h2>Your kitchen</h2><p>${S.food.length} foods saved, ${S.list.length} to buy. Discarded so far: ${S.hist.filter(h=>h.type=='toss').length}.</p>`},
+Fridge(){return`<h2>Add food</h2><form id="addFood">
+ <input class="full" name="name" placeholder="Food name" required>
+ <input name="qty" type="number" min="0.01" step="any" value="1" aria-label="Quantity" required><select name="unit" aria-label="Unit">${units()}</select>
+ <select name="loc" aria-label="Storage"><option>Refrigerator</option><option>Freezer</option><option>Pantry</option><option>Kitchen shelf</option></select>
+ <select name="kind" aria-label="Date type"><option>Use-by</option><option>Best-before</option><option>Expiry date</option><option>My estimate</option></select>
+ <label class="full">Date (optional)<input name="date" type="date"></label><button class="go full">Add to inventory</button></form>
+ <h2>Inventory</h2>${sorted().map(foodRow).join('')||'<p>Nothing saved yet. Add your first food above.</p>'}`},
+Shopping(){let sum=0,no=0;S.list.forEach(i=>i.price===''?no++:sum+=i.qty*i.price);
+ return`<div class="big">Estimated bill<b>${money(sum)}</b>${no} without a price${S.budget!==''?'. Budget left: '+money(S.budget-sum):''}</div>
+ <p><label>Budget ₹<input id="budget" type="number" min="0" value="${S.budget}"></label></p>
+ <form id="addItem"><input class="full" name="name" placeholder="Item to buy" required>
+ <input name="qty" type="number" min="0.01" step="any" value="1" aria-label="Quantity" required><select name="unit" aria-label="Unit">${units()}</select>
+ <input class="full" name="price" type="number" min="0" step="any" placeholder="Price per unit ₹ (optional)"><button class="go full">Add to list</button></form>
+ <h2>To buy</h2>${S.list.map(i=>`<div class="row"><div><b>${esc(i.name)}</b><small>${i.unit}, ${i.price===''?'no price':money(i.qty*i.price)}</small></div>
+ <label>Qty<input style="width:70px" type="number" min="0.01" step="any" value="${i.qty}" data-f="qty" data-id="${i.id}"></label><label>₹ each<input style="width:80px" type="number" min="0" step="any" value="${i.price}" data-f="price" data-id="${i.id}"></label>
+ <button class="go" data-a="buy" data-id="${i.id}">Bought</button><button data-a="drop" data-id="${i.id}">Remove</button></div>`).join('')||'<p>Your list is empty.</p>'}
+ <h2>Purchased</h2>${S.hist.filter(h=>h.type=='buy').slice(-8).reverse().map(h=>`<div class="row"><div><b>${esc(h.name)}</b><small>${h.qty} ${h.unit}, ${h.on}</small></div><button data-a="stock" data-id="${h.id}">Add to fridge</button></div>`).join('')||'<p>Nothing purchased yet.</p>'}`}};
+function draw(){$('#view').innerHTML=views[tab]();
+ if(tab=='Scan')bindScan();
+ $('#nav').innerHTML=['Home','Fridge','Scan','Shopping'].map(t=>`<button data-tab="${t}" ${t==tab?'aria-current="page"':''}>${t}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{a,id,tab:t}=b.dataset;
+ if(t){tab=t;draw();return}
+ if(b.id=='theme'){const dark=S.theme?S.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;S.theme=dark?'light':'dark';theme();save();return}
+ if(a=='used'||a=='toss'){const f=S.food.find(x=>x.id==id);S.food=S.food.filter(x=>x!=f);S.hist.push({...f,type:a});save();draw();
+  say('Add '+f.name+' to your shopping list?',[['Add to list',()=>{addList(f.name,f.qty,f.unit);draw()}],['Undo removal',()=>{S.food.push(f);S.hist=S.hist.filter(h=>h.id!=f.id);save();draw()}]])}
+ if(a=='drop'){const i=S.list.find(x=>x.id==id);S.list=S.list.filter(x=>x!=i);save();draw();say('Removed '+i.name,[['Undo',()=>{S.list.push(i);save();draw()}]])}
+ if(a=='buy'){const i=S.list.find(x=>x.id==id),h={...i,id:uid(),type:'buy',on:new Date().toLocaleDateString()};S.list=S.list.filter(x=>x!=i);S.hist.push(h);save();draw();
+  say('Marked '+i.name+' as bought',[['Undo',()=>{S.list.push(i);S.hist=S.hist.filter(x=>x.id!=h.id);save();draw()}]])}
+ if(a=='stock'){const h=S.hist.find(x=>x.id==id);tab='Fridge';draw();const f=$('#addFood');f.elements.name.value=h.name;f.qty.value=h.qty;f.unit.value=h.unit;scrollTo(0,0);say('Check the details, add the date from the label, then save.')}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));d.name=d.name.trim();if(!d.name)return;d.qty=+d.qty;
+ if(f.id!='addFood'&&f.id!='addItem')return;
+ if(f.id=='addFood'){S.food.push({...d,id:uid()});save()}else addList(d.name,d.qty,d.unit,d.price===''?'':+d.price);draw()});
+document.addEventListener('change',e=>{const x=e.target;
+ if(x.id=='budget')S.budget=x.value===''?'':+x.value;
+ else if(x.dataset.f){const i=S.list.find(v=>v.id==x.dataset.id);if(x.dataset.f=='qty'){if(+x.value>0)i.qty=+x.value}else i.price=x.value===''?'':+x.value}
+ else return;save();setTimeout(draw,150)});
+let shots=[],found=null,busy=false,note='';
+const ai=window.claude?claude.use('sample').catch(()=>null):Promise.resolve(null);
+const store=window.claude?claude.use('assets').catch(()=>null):Promise.resolve(null);
+const FIELDS={name:'Product name',brand:'Brand',mfg:'Manufacturing date',date:'Expiry / best-before date',net:'Net quantity',mrp:'MRP',barcode:'Barcode'};
+views.Scan=()=>{const pick=`<p><label class="full">Take a photo<input id="cam" type="file" accept="image/*" capture="environment"></label></p><p><label>Upload from gallery<input id="gal" type="file" accept="image/*" multiple></label></p>`;
+ const pics=shots.map((s,i)=>`<div class="row"><canvas data-i="${i}" style="width:100%"></canvas>${[['z','Zoom',1,4],['x','Move left/right',0,1],['y','Move up/down',0,1]].map(([k,l,a,b])=>`<label>${l}<input type="range" data-c="${k}" data-i="${i}" min="${a}" max="${b}" step="0.05" value="${s[k]}" style="width:90px"></label>`).join('')}<button data-re="${i}">Remove / retake</button></div>`).join('');
+ let form='';if(found){const u=found.uncertain||[];form=`<h2>Check before saving</h2>${found.notes?`<p class="warn">${esc(found.notes)}</p>`:''}<form id="scanForm">${Object.entries(FIELDS).map(([k,l])=>{const d=k=='mfg'||k=='date';const flag=u.includes(k)?'Unsure, check the label':!found[k]?'Not read, enter it if printed':'';return`<label class="full">${l}${flag?`<span class="warn">${flag}</span>`:''}<input name="${k}" type="${d?'date':'text'}" value="${esc(found[k]||'')}" ${k=='name'?'required':''}></label>`}).join('')}<label class="full">Date type<select name="kind">${['Use-by','Best-before','Expiry date','My estimate'].map(o=>`<option ${o==found.kind?'selected':''}>${o}</option>`).join('')}</select></label><label>Packs<input name="qty" type="number" min="1" value="1" required></label><label>Storage<select name="loc"><option>Refrigerator</option><option>Freezer</option><option>Pantry</option><option>Kitchen shelf</option></select></label><button class="go full">Confirm and save to My Fridge</button></form>`}
+ return`<h2>Scan a label</h2><p>Photograph the product name, then the date area. Use your camera’s flash and zoom. Up to 4 photos.</p>${shots.length<4?pick:''}${pics}${shots.length?`<p><button class="go" id="read" ${busy?'disabled':''}>${busy?'Reading the label…':found?'Scan again':'Read label'}</button> <button id="reset">Start over</button></p>`:''}<p class="bad" role="status">${esc(note)}</p>${form}`};
+function paint(i){const s=shots[i],c=$(`canvas[data-i="${i}"]`),w=s.img.width/s.z,h=s.img.height/s.z,k=Math.min(1,1600/Math.max(w,h));c.width=w*k;c.height=h*k;c.getContext('2d').drawImage(s.img,(s.img.width-w)*s.x,(s.img.height-h)*s.y,w,h,0,0,c.width,c.height)}
+async function add(files){note='';for(const file of [...files].slice(0,4-shots.length)){try{shots.push({file,img:await createImageBitmap(file),z:1,x:.5,y:.5})}catch(e){note='That photo could not be opened. Try a JPG or PNG.'}}found=null;draw()}
+async function read(){const sample=await ai;
+ if(!sample){note='AI reading is not available here. Add the item by hand on the Fridge tab.';draw();return}
+ const blobs=await Promise.all(shots.map((s,i)=>new Promise(r=>$(`canvas[data-i="${i}"]`).toBlob(r,'image/jpeg',.9))));
+ const run=shots;busy=true;note='';draw();
+ try{const r=await sample.json('These photos show one food product. Read only what is printed. Reply with JSON only: {"name":"","brand":"","mfg":"YYYY-MM-DD","date":"YYYY-MM-DD","kind":"Use-by|Best-before|Expiry date","net":"","mrp":"","barcode":"","uncertain":[field names],"notes":""}. date is the EXP, E, Use By or Best Before date. Read numeric dates as day/month/year. For month/year only, use the last day of an expiry month or the first day of a manufacturing month and list the field in uncertain. If only a shelf life such as "best before 6 months" is printed with a manufacturing date, calculate date, list it in uncertain and say so in notes. Use an empty string for anything missing or unreadable. Never guess. Put the printed date text in notes.',{images:blobs});
+  if(run===shots)found=r&&typeof r=='object'?r:null;if(!found)note='Nothing readable came back. Retake the photo closer and in better light.'}
+ catch(e){note='The label could not be read ('+(e.code||'error')+'). Try again, or add the item by hand on the Fridge tab.'}
+ busy=false;if(tab=='Scan')draw()}
+async function confirmScan(f){const d=Object.fromEntries(new FormData(f));d.name=d.name.trim();if(!d.name)return;d.qty=+d.qty;
+ const btn=f.querySelector('button');btn.disabled=true;btn.textContent='Saving…';
+ const assets=await store,photos=[];let lost=!assets;
+ if(assets)for(const s of shots){try{photos.push((await assets.upload(s.file)).id)}catch(e){lost=true}}
+ S.food.push({...d,unit:'pack',id:uid(),photos});save();shots=[];found=null;tab='Fridge';draw();
+ say(d.name+' saved'+(d.date?', with in-app date alerts':', without a date so no alert')+(lost?'. The photo could not be stored.':'.'))}
+function bindScan(){shots.forEach((s,i)=>paint(i));
+ for(const id of ['cam','gal']){const x=$('#'+id);if(x)x.onchange=()=>add(x.files)}
+ document.querySelectorAll('[data-c]').forEach(x=>x.oninput=()=>{shots[x.dataset.i][x.dataset.c]=+x.value;paint(x.dataset.i)});
+ document.querySelectorAll('[data-re]').forEach(x=>x.onclick=()=>{shots.splice(x.dataset.re,1);found=null;draw()});
+ if($('#read'))$('#read').onclick=read;
+ if($('#reset'))$('#reset').onclick=()=>{shots=[];found=null;note='';draw()};
+ if($('#scanForm'))$('#scanForm').onsubmit=e=>{e.preventDefault();confirmScan(e.target)}}
+const LOGO=n=>`<svg class="logo" width="${n}" height="${n}" viewBox="0 0 100 100" aria-hidden="true"><rect pathLength="100" x="22" y="8" width="56" height="84" rx="14"/><path pathLength="100" d="M22 40H78M33 22v8"/><path pathLength="100" class="leaf" d="M38 76C36 56 50 50 66 52C66 70 56 80 38 76ZM38 76L54 63"/></svg>`;
+document.body.insertAdjacentHTML('beforeend',`<div id="shade" hidden></div><aside id="side" aria-label="All modules"></aside><div id="login" class="cover" hidden></div><div id="splash" class="cover">${LOGO(140)}<h2>FridgeIQ</h2></div>`);
+$('header h1').innerHTML=LOGO(30)+' FridgeIQ';
+const MODS={Home:'Home',Fridge:'My fridge',Scan:'Scan label',Expiry:'Expiry alerts',Chef:'AI chef and chat',Shopping:'Shopping and bill',History:'History and food waste',Nutrition:'Nutrition',Planner:'Meal planner',Profile:'Profile',Settings:'Settings'};
+const drawer=open=>{$('#side').classList.toggle('open',open);$('#shade').hidden=!open};
+const base=draw;draw=()=>{base();$('#side').innerHTML=LOGO(48)+Object.entries(MODS).map(([k,v])=>`<button data-tab="${k}" ${k==tab?'aria-current="page"':''}>${v}</button>`).join('');bindMore()};
+views.Home=()=>{const h=new Date().getHours(),due=sorted().filter(f=>status(f)[0]<=3),bill=S.list.reduce((a,i)=>a+(i.price===''?0:i.qty*i.price),0);
+ return`<h2>Good ${h<12?'morning':h<17?'afternoon':'evening'}${S.user?', '+esc(S.user.name):''}. What are we cooking today?</h2><div class="big"><b>${due.length}</b>${due.length==1?'item needs':'items need'} attention</div>
+ <div class="tiles">${[['Scan','Scan a label',''],['Fridge','My fridge',S.food.length+' foods'],['Chef','AI chef','Ideas from your food'],['Shopping','Shopping',S.list.length+' to buy, '+money(bill)]].map(([k,t,s])=>`<button data-tab="${k}">${t}<small>${s}</small></button>`).join('')}</div>
+ <h2>Use soon</h2>${due.slice(0,3).map(foodRow).join('')||'<p>Nothing is due in the next 3 days.</p>'}<h2>Shopping list</h2><p>${esc(S.list.slice(0,5).map(i=>i.name).join(', ')||'Your list is empty.')}</p>`};
+views.Expiry=()=>`<h2>Expiry alerts</h2>${sorted().filter(f=>f.date).map(foodRow).join('')||'<p>Add a date to a food to track it here.</p>'}`;
+views.History=()=>`<h2>History and food waste</h2><p>${S.hist.filter(h=>h.type=='used').length} used up, ${S.hist.filter(h=>h.type=='toss').length} discarded.</p>${[...S.hist].reverse().slice(0,30).map(h=>`<div class="row"><div><b>${esc(h.name)}</b><small>${{used:'Used up',toss:'Discarded',buy:'Bought'}[h.type]}</small></div></div>`).join('')}`;
+views.Chef=()=>`<h2>AI chef and chat</h2><form id="chef"><input class="full" name="q" value="What can I cook today?" required aria-label="Your question"><button class="go full">Ask</button></form><p id="answer" style="white-space:pre-wrap"></p>`;
+views.Nutrition=()=>'<h2>Nutrition</h2><p>Not built yet. It needs a verified food database so that values are not guessed.</p>';
+views.Planner=()=>'<h2>Meal planner</h2><p>Not built yet.</p>';
+views.Profile=()=>`<h2>Profile</h2><form id="prof">${[['name','Name'],['diet','Vegetarian, non-vegetarian or vegan'],['allergy','Allergies and restrictions']].map(([k,l])=>`<label class="full">${l}<input name="${k}" value="${esc(S.user?.[k]||'')}"></label>`).join('')}<button class="go full">Save profile</button></form>`;
+views.Settings=()=>'<h2>Settings</h2><p>Use ◐ at the top to change theme.</p><button id="out">Sign out</button>';
+function bindMore(){const c=$('#chef'),p=$('#prof'),o=$('#out');
+ if(c)c.onsubmit=async e=>{e.preventDefault();const out=$('#answer'),b=c.querySelector('button'),sample=await ai;if(!sample){out.textContent='AI is not available here.';return}b.disabled=true;out.textContent='Thinking…';
+  try{await sample('You are a kitchen assistant. Reply briefly in plain text, in the language of the question (English or Telugu). Never suggest expired food or listed allergens. User: '+JSON.stringify(S.user||{})+' Inventory: '+JSON.stringify(S.food.filter(f=>status(f)[0]>=0).map(f=>({name:f.name,date:f.date})))+' Question: '+c.q.value,{onText:({text})=>out.textContent=text,cache:false})}catch(x){out.textContent='No answer this time. Please try again.'}b.disabled=false};
+ if(p)p.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(p));S.user={...S.user,...d};save();say('Profile saved')};
+ if(o)o.onclick=()=>{try{sessionStorage.removeItem('fiqin')}catch(x){}unl=false;gate()}}
+function login(){const l=$('#login');l.hidden=false;l.innerHTML=`${LOGO(90)}<h2>Welcome to FridgeIQ</h2><p>Your food. Your health. Your kitchen.</p><form id="signin"><label>Name<input name="name" required></label><label>Email (optional)<input name="email" type="email"></label><button class="go">Continue</button><small>This profile stays on this device. It is not a secure account.</small></form>`;
+ $('#signin').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!d.name.trim())return;S.user=d;save();l.hidden=true;draw()}}
+document.addEventListener('click',e=>{if(e.target.closest('#menu'))drawer(true);else if(e.target.id=='shade'||e.target.closest('#side button')){drawer(false);scrollTo(0,0)}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')drawer(false)});
+let sx=null,sy=0;addEventListener('touchstart',e=>{sx=e.target.type=='range'?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(sx===null||!$('#login').hidden)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy))return;if(dx>0&&sx<60)drawer(true);if(dx<0)drawer(false)});
+document.head.insertAdjacentHTML('beforeend',`<style>.enter>*{animation:rise .4s ease both}.enter>:nth-child(2){animation-delay:.06s}.enter>:nth-child(3){animation-delay:.12s}.enter>:nth-child(n+4){animation-delay:.18s}
+button{transition:transform .15s}button:active{transform:scale(.94)}#sheet,.msg{animation:rise .3s ease both}header .logo{animation:bob 3s ease-in-out infinite}
+.chefLogo{display:flex;gap:12px;align-items:center}.chefLogo .logo{animation:bob 2s ease-in-out infinite}.chefLogo .leaf{animation:wig 1.4s ease-in-out infinite;transform-origin:38px 76px}.thinking .logo{animation:bob .5s ease-in-out infinite}
+.msg{padding:10px 14px;border-radius:14px;margin:8px 0;white-space:pre-wrap;background:var(--sf);border:1px solid var(--bd)}.msg.me{background:var(--sec);margin-left:15%}
+@keyframes bob{50%{transform:translateY(-5px)}}@keyframes wig{50%{transform:rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>`);
+const chat=[];let cooking=false;
+const bubbles=()=>chat.map(m=>`<div class="msg ${m.me?'me':''}">${esc(m.t)}</div>`).join('');
+views.Chef=()=>`<div class="chefLogo ${cooking?'thinking':''}">${LOGO(64)}<h2>Chef Fridgy 👨‍🍳</h2></div><div id="log" aria-live="polite"><div class="msg">Hi there! 👋 Tell me what you feel like eating and we’ll cook it up 🍲</div>${bubbles()}</div><form id="chefChat"><input class="full" name="q" placeholder="What can I cook today?" required aria-label="Your message"><button class="go full" ${cooking?'disabled':''}>${cooking?'Cooking up a reply… 🍳':'Send 🚀'}</button></form>`;
+async function ask(q){chat.push({me:true,t:q});const reply={t:'🤔 Let me peek in your fridge…'};const history=chat.slice(-8).map(m=>(m.me?'User: ':'Chef: ')+m.t).join('\n');chat.push(reply);cooking=true;draw();
+ const sample=await ai;
+ try{if(!sample)throw 0;const r=await sample('You are Chef Fridgy, a cheerful, chatty kitchen buddy. Talk warmly like a friend, use plenty of food emojis, add a short fun comment and end with a follow-up question. Plain text, under 150 words, in the language of the user (English or Telugu). Never suggest expired food or listed allergens, and never invent nutrition values. Family (never suggest calorie limits or weight loss for anyone under 18): '+JSON.stringify(S.family||[])+' Profile: '+JSON.stringify(S.user||{})+' Inventory: '+JSON.stringify(S.food.filter(f=>status(f)[0]>=0).map(f=>({name:f.name,date:f.date})))+'\n'+history,{cache:false});reply.t=r.text}
+ catch(e){reply.t='😕 I could not answer just now. Please try again.'}
+ cooking=false;if(tab=='Chef')draw()}
+const slug=t=>t=='Settings'?'app-settings':t.toLowerCase();
+const fromHash=()=>Object.keys(MODS).find(t=>'#'+slug(t)==location.hash);
+let shown;const plain=draw;draw=()=>{plain();const f=$('#chefChat');if(f)f.onsubmit=e=>{e.preventDefault();const q=f.elements.q.value.trim();if(q&&!cooking)ask(q)};
+ if(shown!=tab){shown=tab;const v=$('#view');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');setTimeout(()=>v.classList.remove('enter'),700);if(location.hash!='#'+slug(tab))location.hash=slug(tab)}};
+addEventListener('hashchange',()=>{const t=fromHash()||'Home';if(t!=tab){tab=t;draw()}});
+const sync={col:null,ready:false,busy:false,again:false};
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
+const tell=t=>$('#sync').textContent=t;
+function collect(){const m={};for(const k of ['food','list','hist'])(k=='hist'?S.hist.slice(-150):S[k]).forEach(v=>m[v.id]=stable({k,v}));if(S.user||S.budget!=='')m.meta=stable({k:'meta',v:{user:S.user||null,family:S.family||[],plans:S.plans||{},budget:S.budget}});return m}
+async function push(){if(!sync.ready)return;if(sync.busy){sync.again=true;return}sync.busy=true;tell('Saving\u2026');
+ try{do{sync.again=false;const now=collect(),base=S.base;
+  for(const id in now)if(base[id]!==now[id]){await sync.col.doc(id).set(JSON.parse(now[id]));base[id]=now[id]}
+  for(const id in base)if(!(id in now)){await sync.col.doc(id).delete();delete base[id]}
+ }while(sync.again);local();tell('\u2705 Synced to your account')}catch(e){tell('\u26a0\ufe0f Not synced. Changes are kept on this device.')}sync.busy=false}
+const local=save;save=()=>{local();push()};
+function receive(snap){if(snap.metadata.fromCache||sync.busy)return;
+ const remote={};snap.docs.forEach(d=>remote[d.id]=stable(d.data()));
+ const now=collect(),base=S.base,merged={...remote};
+ for(const id in now)if(base[id]!==now[id])merged[id]=now[id];
+ for(const id in base)if(!(id in now))delete merged[id];
+ const before=stable(now);S.food=[];S.list=[];S.hist=[];
+ Object.keys(merged).sort().forEach(id=>{const{k,v}=JSON.parse(merged[id]);if(k=='meta'){S.user=v.user;S.family=v.family||[];S.plans=v.plans||{};S.budget=v.budget}else if(S[k])S[k].push(v)});
+ S.base=remote;sync.ready=true;local();
+ if(S.user&&!S.auth&&(S.family||[]).length)$('#login').hidden=true;
+ if(before!=stable(collect())&&tab!='Scan')draw();push()}
+async function connect(){const off=()=>tell('\u26a0\ufe0f Saved on this device only');
+ if(!window.claude)return off();
+ try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),me=db&&user&&await user.id();if(!me)return off();
+  if(S.owner&&S.owner!=me){S.food=[];S.list=[];S.hist=[];S.budget='';S.user=null;S.family=[];S.auth=null;S.base={};draw();gate()}
+  S.owner=me;S.base=S.base||{};sync.col=db.collection('data/users/'+me);tell('Connecting\u2026');
+  sync.col.limit(1000).onSnapshot(receive,()=>{sync.ready=false;off()})}catch(e){off()}}
+$('header').insertAdjacentHTML('afterend','<small id="sync" role="status"></small>');
+tab=fromHash()||'Home';theme();draw();document.head.insertAdjacentHTML('beforeend',`<style>fieldset{border:1px solid var(--bd);border-radius:12px;display:grid;gap:8px;margin:0}.cover{overflow:auto}.cover[hidden]{display:none!important}.cover.tall{display:block}.cover.tall>*{text-align:center}.cover.tall form{margin:0 auto;text-align:left}.cover label{display:grid;gap:4px}</style>`);
+let unl=false,fam=[];
+const isIn=()=>{try{return unl||sessionStorage.getItem('fiqin')=='1'}catch(e){return unl}};
+const unlock=()=>{unl=true;try{sessionStorage.setItem('fiqin','1')}catch(e){}};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:150000},k,256))}
+function cover(h,tall){const l=$('#login');l.className='cover'+(tall?' tall':'');l.hidden=false;l.innerHTML=h}
+function gate(){if(!S.auth&&!S.user)return regScreen();if(S.auth&&!isIn())return signScreen();if(S.user&&!(S.family&&S.family.length))return famScreen();$('#login').hidden=true}
+function regScreen(note){cover(`${LOGO(80)}<h2>Create your account</h2>${note?`<p class='warn'>${note}</p>`:''}<form id='reg'><label>Full name<input name='name' required autocomplete='name'></label><label>Email<input name='email' type='email' required autocomplete='email'></label><label>Password (8+ characters)<input name='pw' type='password' minlength='8' required autocomplete='new-password'></label><label>Confirm password<input name='pw2' type='password' minlength='8' required autocomplete='new-password'></label><p class='bad' id='err' role='alert'></p><button class='go'>Register</button><small>The password locks FridgeIQ on this device only. It is not a cloud account.</small></form>`,true);
+ $('#reg').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),err=$('#err');
+  if(d.pw!=d.pw2){err.textContent='The passwords do not match.';return}
+  try{const salt=crypto.getRandomValues(new Uint8Array(16));S.auth={email:d.email.trim().toLowerCase(),salt:b64(salt),hash:await hashPw(d.pw,salt)}}catch(x){err.textContent='This browser cannot secure a password here.';return}
+  S.user={...S.user,name:d.name.trim(),email:S.auth.email};unlock();save();gate();draw()}}
+function signScreen(){cover(`${LOGO(80)}<h2>Welcome back</h2><form id='sin'><label>Email<input name='email' type='email' required autocomplete='email'></label><label>Password<input name='pw' type='password' required autocomplete='current-password'></label><p class='bad' id='err' role='alert'></p><button class='go'>Log in</button><button type='button' id='forgot'>Forgot password?</button><small>This login protects FridgeIQ on this device only.</small></form>`,true);
+ let armed=false;$('#forgot').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to remove the password on this device';return}S.auth=null;save();regScreen('Your food data is kept. Create a new password.')};
+ $('#sin').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));let ok=false;try{ok=d.email.trim().toLowerCase()==S.auth.email&&await hashPw(d.pw,unb(S.auth.salt))==S.auth.hash}catch(x){}
+  if(!ok){$('#err').textContent='Email or password is wrong.';return}unlock();gate();draw()}}
+const blank=()=>({name:'',age:'',height:'',diet:'Vegetarian',notes:''});
+function famScreen(){fam=(S.family&&S.family.length?S.family:[{...blank(),name:S.user?.name||''}]).map(x=>({...x}));renderFam()}
+function readFam(){document.querySelectorAll('.fp').forEach((el,i)=>{if(fam[i])for(const k of ['name','age','height','diet','notes'])fam[i][k]=el.querySelector(`[name=${k}]`).value})}
+function renderFam(){cover(`<h2>Your family</h2><form id='fam'><label>How many people eat at home?<input id='cnt' type='number' min='1' max='10' value='${fam.length}'></label>${fam.map((p,i)=>`<fieldset class='fp'><legend>Person ${i+1}</legend><label>Name<input name='name' required value='${esc(p.name)}'></label><label>Age in years<input name='age' type='number' min='0' max='120' required value='${esc(p.age)}'></label><label>Height in cm<input name='height' type='number' min='40' max='250' required value='${esc(p.height)}'></label><label>Diet<select name='diet'>${['Vegetarian','Non-vegetarian','Vegan','Eggetarian'].map(d=>`<option ${d==p.diet?'selected':''}>${d}</option>`).join('')}</select></label><label>Allergies or other needs (optional)<input name='notes' value='${esc(p.notes)}'></label></fieldset>`).join('')}<small>Optional details only personalise suggestions. For anyone under 18, FridgeIQ gives balanced food ideas, with no diets or weight targets.</small><button class='go'>Save family</button></form>`,true);
+ $('#cnt').onchange=e=>{readFam();const n=Math.max(1,Math.min(10,+e.target.value||1));while(fam.length<n)fam.push(blank());fam.length=n;renderFam()};
+ $('#fam').onsubmit=e=>{e.preventDefault();readFam();S.family=fam.map(p=>({name:p.name.trim(),age:+p.age,height:+p.height,diet:p.diet,notes:p.notes.trim()}));save();gate();draw()}}
+const pv=views.Profile;views.Profile=()=>pv()+`<h2>Family</h2>${(S.family||[]).map(p=>`<div class='row'><div><b>${esc(p.name)}</b><small>${p.age} years, ${p.height} cm, ${esc(p.diet)}${p.notes?', '+esc(p.notes):''}</small></div></div>`).join('')||'<p>No family added yet.</p>'}<p><button id='editfam'>Edit family</button></p>`;
+document.addEventListener('click',e=>{if(e.target.id=='editfam')famScreen()});
+MODS.Diet='Diet plans';let planning=-1,planErr='';
+function regScreen(note){cover(`${LOGO(80)}<h2>Create your account</h2>${note?`<p class='warn'>${note}</p>`:''}<form id='reg'><label>Email<input name='email' type='email' required autocomplete='email'></label><label>Password (8+ characters)<input name='pw' type='password' minlength='8' required autocomplete='new-password'></label><p class='bad' id='err' role='alert'></p><button class='go'>Register</button><small>The password locks FridgeIQ on this device only. It is not a cloud account.</small></form>`,true);
+ $('#reg').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),err=$('#err');
+  try{const salt=crypto.getRandomValues(new Uint8Array(16));S.auth={email:d.email.trim().toLowerCase(),salt:b64(salt),hash:await hashPw(d.pw,salt)}}catch(x){err.textContent='This browser cannot secure a password here.';return}
+  S.user={...S.user,name:S.user?.name||d.email.split('@')[0],email:S.auth.email};unlock();save();gate();draw()}}
+function bodyScreen(){cover(`${LOGO(80)}<h2>About you</h2><form id='body'><label>Age in years<input name='age' type='number' min='1' max='120' required></label><label>Height in cm<input name='height' type='number' min='40' max='250' required></label><label>Weight in kg (optional)<input name='weight' type='number' min='2' max='400' step='any'></label><small>Used only to personalise food ideas. You can change it later.</small><button class='go'>Next</button></form>`,true);
+ $('#body').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));S.user={...S.user,age:+d.age,height:+d.height,weight:d.weight===''?'':+d.weight};save();gate()}}
+function gate(){if(!S.auth&&!S.user)return regScreen();if(S.auth&&!isIn())return signScreen();if(S.user&&!S.user.age)return bodyScreen();if(S.user&&!(S.family&&S.family.length))return famScreen();$('#login').hidden=true}
+const blank2=()=>({name:'',age:'',height:'',weight:'',diet:'Vegetarian',notes:''});
+function famScreen(){const u=S.user||{};fam=(S.family&&S.family.length?S.family:[{...blank2(),name:u.name||'',age:u.age||'',height:u.height||'',weight:u.weight??''}]).map(x=>({weight:'',...x}));renderFam()}
+const FK=['name','age','height','weight','diet','notes'];
+function readFam(){document.querySelectorAll('.fp').forEach((el,i)=>{if(fam[i])for(const k of FK)fam[i][k]=el.querySelector(`[name=${k}]`).value})}
+function renderFam(){cover(`<h2>Your family</h2><form id='fam'><label>How many people eat at home?<input id='cnt' type='number' min='1' max='10' value='${fam.length}'></label>${fam.map((p,i)=>`<fieldset class='fp'><legend>Person ${i+1}</legend><label>Name<input name='name' required value='${esc(p.name)}'></label><label>Age in years<input name='age' type='number' min='0' max='120' required value='${esc(p.age)}'></label><label>Height in cm<input name='height' type='number' min='40' max='250' required value='${esc(p.height)}'></label><label>Weight in kg (optional)<input name='weight' type='number' min='2' max='400' step='any' value='${esc(p.weight??'')}'></label><label>Diet<select name='diet'>${['Vegetarian','Non-vegetarian','Vegan','Eggetarian'].map(d=>`<option ${d==p.diet?'selected':''}>${d}</option>`).join('')}</select></label><label>Allergies or other needs (optional)<input name='notes' value='${esc(p.notes)}'></label></fieldset>`).join('')}<small>Optional details only personalise suggestions. For anyone under 18, FridgeIQ gives balanced food ideas, with no diets or weight targets.</small><button class='go'>Save family</button></form>`,true);
+ $('#cnt').onchange=e=>{readFam();const n=Math.max(1,Math.min(10,+e.target.value||1));while(fam.length<n)fam.push(blank2());fam.length=n;renderFam()};
+ $('#fam').onsubmit=e=>{e.preventDefault();readFam();S.family=fam.map(p=>({name:p.name.trim(),age:+p.age,height:+p.height,weight:p.weight===''?'':+p.weight,diet:p.diet,notes:p.notes.trim()}));save();gate();draw()}}
+views.Diet=()=>`<h2>Diet plans</h2><p>Balanced food ideas for each person, built from age, height, weight, diet and your fridge. This is general guidance, not medical advice.</p>${(S.family||[]).map((p,i)=>`<div class='row'><div><b>${esc(p.name)}</b><small>${p.age} years, ${p.height} cm${p.weight!==''&&p.weight!=null?', '+p.weight+' kg':''}, ${esc(p.diet)}</small></div><button class='go' data-plan='${i}' ${planning==i?'disabled':''}>${planning==i?'Planning...':S.plans?.[p.name]?'Make new plan':'Make plan'}</button></div>${S.plans?.[p.name]?`<div class='msg'>${esc(S.plans[p.name])}</div>`:''}`).join('')||'<p>Add your family first, under Profile.</p>'}<p class='bad'>${esc(planErr)}</p>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-plan]');if(!b||planning>=0)return;const p=S.family[+b.dataset.plan],sample=await ai;planErr='';
+ if(!sample){planErr='AI is not available here.';draw();return}
+ planning=+b.dataset.plan;draw();
+ try{const r=await sample('Write a one-day sample meal plan and a short weekly eating guide for this person: '+JSON.stringify(p)+'. Foods they have (use where it fits): '+JSON.stringify(S.food.filter(f=>status(f)[0]>=0).map(f=>f.name))+'. Rules: respect diet and allergies strictly; use simple home-style foods; give portions as plates, cups or spoons; do not invent exact calorie or nutrient numbers and say amounts are approximate; no weight-loss or weight-gain targets, no calorie limits, no supplements; if the person is under 18 keep it balanced and growth-friendly with no dieting; if the notes mention a medical condition, say to check with a doctor or dietitian. Plain text with a few emojis, under 250 words, in English.',{cache:false});S.plans={...S.plans,[p.name]:r.text};save()}catch(x){planErr='Could not make a plan. Please try again.'}
+ planning=-1;if(tab=='Diet')draw()});
+const IC={Home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',Fridge:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M6 10h12M9 6v1.5M9 13v3"/>',Scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',Shopping:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L21 7H6"/>',Chef:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',Expiry:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',History:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/>',Nutrition:'<path d="M12 7c-2-3-8-2-8 4 0 5 4 10 6 10 1 0 1-.5 2-.5s1 .5 2 .5c2 0 6-5 6-10 0-6-6-7-8-4z"/><path d="M12 7c0-2 1-4 3-5"/>',Planner:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',Diet:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',Profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',Settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',menu:'<path d="M4 7h16M4 12h10M4 17h16"/>',moon:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>'};
+const ico=(k,n=24)=>`<svg class='ic' width='${n}' height='${n}' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${IC[k]||''}</svg>`;
+document.head.insertAdjacentHTML('beforeend',`<style>
+body::before{content:'';position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(40% 30% at 20% 20%,color-mix(in srgb,var(--pr) 26%,transparent),transparent),radial-gradient(35% 30% at 80% 70%,color-mix(in srgb,#18c8ff 18%,transparent),transparent);animation:drift 18s ease-in-out infinite alternate}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--tx) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--tx) 5%,transparent) 1px,transparent 1px);background-size:38px 38px;-webkit-mask-image:radial-gradient(ellipse at top,#000 15%,transparent 75%);mask-image:radial-gradient(ellipse at top,#000 15%,transparent 75%)}
+@keyframes drift{to{transform:translate(4%,6%) scale(1.12)}}
+.ic{display:block;flex:none}header button{display:grid;place-items:center}header button .ic{color:var(--pr)}
+nav{padding:8px 10px;gap:4px;align-items:center}nav button{flex:1;height:52px;display:grid;place-items:center;color:var(--mu);border:0;padding:0}nav [aria-current]{color:var(--pr)}
+nav [data-tab=Scan]{flex:0 0 62px;height:62px;border-radius:50%;transform:translateY(-18px);background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 50%,#18c8ff));color:var(--on);box-shadow:0 0 0 6px color-mix(in srgb,var(--bg) 75%,transparent),0 12px 30px -6px var(--pr)}
+nav [data-tab=Scan][aria-current]{color:var(--on)}
+#side button{display:flex;gap:14px;align-items:center;padding:13px 12px;color:var(--mu)}#side [aria-current]{color:var(--pr)}
+.hi{margin:6px 0 0;color:var(--mu);letter-spacing:.04em;text-transform:uppercase;font-size:.75rem}.hero{font-size:1.75rem;letter-spacing:-.02em;line-height:1.2;margin:2px 0 16px}
+.hero2{display:flex;gap:18px;align-items:center}.hero2 small{margin-top:4px}
+.ring{width:88px;height:88px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--pr) calc(var(--p)*1%),color-mix(in srgb,var(--pr) 15%,transparent) 0);box-shadow:0 0 34px -6px var(--pr)}
+.ring span{width:70px;height:70px;border-radius:50%;background:var(--sf);display:grid;place-items:center;font-weight:800;font-size:1.1rem}
+.tiles button{display:grid;gap:4px;justify-items:start;align-content:start}.tiles button .ic{color:var(--pr);margin-bottom:8px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--pr) 60%,transparent))}
+</style>`);
+$('#menu').innerHTML=ico('menu',22);$('#theme').innerHTML=ico('moon',20);
+views.Home=()=>{const h=new Date().getHours(),all=S.food.length,due=sorted().filter(f=>status(f)[0]<=3),fresh=all?Math.round((all-due.length)/all*100):100;
+ return`<p class='hi'>Good ${h<12?'morning':h<17?'afternoon':'evening'}${S.user?', '+esc(S.user.name):''}</p><h2 class='hero'>What are we cooking today?</h2><div class='big hero2'><div class='ring' style='--p:${fresh}'><span>${fresh}%</span></div><div><b>${due.length}</b>${due.length==1?'item needs':'items need'} attention<small>${all} foods tracked, ${fresh}% fresh</small></div></div>
+ <div class='tiles'>${[['Scan','Scan label',''],['Fridge','My fridge',all+' foods'],['Chef','AI chef','Ask Fridgy'],['Shopping','Shopping',S.list.length+' to buy']].map(([k,t,s])=>`<button data-tab='${k}'>${ico(k,28)}<b>${t}</b><small>${s}</small></button>`).join('')}</div>
+ <h2>Use soon</h2>${due.slice(0,3).map(foodRow).join('')||'<p>Nothing is due in the next 3 days.</p>'}<h2>Shopping list</h2><p>${esc(S.list.slice(0,5).map(i=>i.name).join(', ')||'Your list is empty.')}</p>`};
+const d3=draw;draw=()=>{d3();
+ $('#nav').innerHTML=['Home','Fridge','Scan','Chef','Shopping'].map(t=>`<button data-tab='${t}' aria-label='${MODS[t]}' title='${MODS[t]}' ${t==tab?"aria-current='page'":''}>${ico(t,t=='Scan'?28:24)}</button>`).join('');
+ $('#side').innerHTML=LOGO(48)+Object.entries(MODS).map(([k,v])=>`<button data-tab='${k}' ${k==tab?"aria-current='page'":''}>${ico(k,20)}<span>${v}</span></button>`).join('')};
+tab=fromHash()||tab;draw();gate();connect();setTimeout(()=>$('#splash').hidden=true,2000);
+</script></body></html>
